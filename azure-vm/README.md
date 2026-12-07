@@ -58,7 +58,7 @@ Checks run inside the VM:
 | Command | Result | What it shows |
 | --- | --- | --- |
 | `hostname` | `example-machine` | Connected to the VM defined in code |
-| `ip -4 addr show eth0` | `10.0.1.4/24` | VM sits in the subnet; Azure reserves .0–.3, so .4 is the first usable address |
+| `ip -4 addr show eth0` | `10.0.1.4/24` | VM sits in the subnet; Azure reserves 5 addresses per subnet (.0–.3 and .255), so .4 is the first usable address |
 | `lsblk` | `nvme0n1`, `/boot/efi` | NVMe disk controller in effect; UEFI boot (Gen2) |
 | `curl -s https://ifconfig.me` | VM public IP | Outbound traffic leaves through the VM's public IP |
 
@@ -67,9 +67,13 @@ Checks run inside the VM:
 ```bash
 terraform destroy
 terraform state list                        # should be empty
-az resource list -g rg-resource-group -o table
 az group exists --name rg-resource-group    # should be false
+
+# Only if the previous command printed true: see what is left
+az resource list -g rg-resource-group -o table
 ```
+
+If the resource group is already gone, `az resource list` fails with `ResourceGroupNotFound` instead of printing an empty table, so `az group exists` comes first.
 
 I do not rely on `Destroy complete!` alone (see lessons learned).
 
@@ -92,7 +96,7 @@ I picked a size by intersecting two lists: allowed sizes (`az vm list-skus`) and
 `Standard_D2als_v7` needs `disk_controller_type = "NVMe"` and a Gen2 image.
 
 **2. A plan that does not match expectations is a reason to stop.**
-Moving from North Europe to Sweden Central should have replaced all 7 existing resources, but the plan showed 6.
+Moving from North Europe to Sweden Central should have replaced all 7 existing resources (everything inside the replaced resource group, including the subnet inside the replaced VNet), but the plan showed 6.
 The subnet has no `location` of its own, so Terraform saw no change, while Azure would delete it together with the VNet.
 I destroyed and re-applied cleanly instead of applying a plan I did not understand.
 A permanent fix is `lifecycle { replace_triggered_by = [azurerm_virtual_network.example] }` on the subnet.
