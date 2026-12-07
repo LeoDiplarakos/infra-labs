@@ -1,7 +1,9 @@
 # infra-labs
 
-Hands-on labs: Azure with Terraform, CI/CD with GitHub Actions, scripting, Kubernetes.
+Hands-on infrastructure labs.
 
-## Log
+| Lab | What it covers |
+| --- | --- |
+| [azure-vm](azure-vm/) | Linux VM on Azure with Terraform: NSG restricted to my IP, SSH key auth, full apply/verify/destroy cycle, troubleshooting capacity, quota and orphaned resources |
 
-<!-- After each step: what I did, what broke, how I fixed it. -->
+CI (GitHub Actions) runs `terraform fmt`, `init`, `validate` and ShellCheck on every pull request.
