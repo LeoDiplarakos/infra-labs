@@ -12,7 +12,7 @@ provider "azurerm" {
 }
 resource "azurerm_resource_group" "example" {
   name     = "rg-resource-group"
-  location = "north europe"
+  location = "swedencentral"
 }
 
 resource "azurerm_virtual_network" "example" {
@@ -74,11 +74,12 @@ resource "azurerm_network_interface" "example" {
 }
 
 resource "azurerm_linux_virtual_machine" "example" {
-  name                = "example-machine"
-  resource_group_name = azurerm_resource_group.example.name
-  location            = azurerm_resource_group.example.location
-  size                = "Standard_B1s"
-  admin_username      = "azureuser"
+  name                 = "example-machine"
+  resource_group_name  = azurerm_resource_group.example.name
+  location             = azurerm_resource_group.example.location
+  size                 = "Standard_D2als_v7"
+  disk_controller_type = "NVMe"
+  admin_username       = "azureuser"
   network_interface_ids = [
     azurerm_network_interface.example.id,
   ]

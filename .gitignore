@@ -4,5 +4,4 @@
 *.tfstate.*
 *.tfvars
 crash.log
-tfplantfplan
 tfplan
